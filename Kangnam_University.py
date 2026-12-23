@@ -1,5 +1,12 @@
+from pathlib import Path
 import tkinter, time, random , pygame
 from tkinter import messagebox
+
+BASE_DIR = Path(__file__).resolve().parent
+CHAR_IMG_DIR = BASE_DIR / "Character_Image"
+MAP_IMG_DIR = BASE_DIR / "Map_Etc_Image"
+SKILL_IMG_DIR = BASE_DIR / "Skill_Image"
+SOUND_DIR = BASE_DIR / "Sound"
 
 key=""
 mouseX,mouseY,mouseC=0,0,0
@@ -12,6 +19,8 @@ damage=0
 hp,mp,energy,coin=0,0,0,0
 items=["mp","energy","hp"]
 esc_try=0
+
+last_hover = None
 
 class GameCharacter:
     def __init__(self,name,life,power,gauge,imgfile,tagname,x,y,di):
@@ -588,15 +597,15 @@ class CollegeGame:  # 지민 게임
         self.play_time = 30
         
         # 학점 이미지들
-        self.start_img=tkinter.PhotoImage(file="ddongmap.png")
-        self.character_image = tkinter.PhotoImage(file="lamb.png")
+        self.start_img=tkinter.PhotoImage(file=MAP_IMG_DIR/"ddongmap.png")
+        self.character_image = tkinter.PhotoImage(file=MAP_IMG_DIR/"lamb.png")
         self.grade_images = {
-            "A": tkinter.PhotoImage(file="A.png"),
-            "B": tkinter.PhotoImage(file="B.png"),
-            "C": tkinter.PhotoImage(file="C.png"),
-            "D": tkinter.PhotoImage(file="D.png"),
-            "F": tkinter.PhotoImage(file="F.png"),
-            "F2": tkinter.PhotoImage(file="F.png")}
+            "A": tkinter.PhotoImage(file=MAP_IMG_DIR/"A.png"),
+            "B": tkinter.PhotoImage(file=MAP_IMG_DIR/"B.png"),
+            "C": tkinter.PhotoImage(file=MAP_IMG_DIR/"C.png"),
+            "D": tkinter.PhotoImage(file=MAP_IMG_DIR/"D.png"),
+            "F": tkinter.PhotoImage(file=MAP_IMG_DIR/"F.png"),
+            "F2": tkinter.PhotoImage(file=MAP_IMG_DIR/"F.png")}
         
         # 플레이 중 UI
         self.UI=tkinter.Frame(master)
@@ -756,9 +765,9 @@ class Store:
         self.root.title("§§§ 미역 상점 §§§")
 
         # 이미지 + 캔버스 변수들
-        self.bg_img = tkinter.PhotoImage(file="map_store.png") #미역+대화창 있는 배경     #self.npc_img = tk.PhotoImage(file="Miyeok.png") #미역 따로
-        self.next_img = tkinter.PhotoImage(file="event_next.png")
-        self.coin_img = tkinter.PhotoImage(file="coin_budget.png")
+        self.bg_img = tkinter.PhotoImage(file=MAP_IMG_DIR/"map_store.png") #미역+대화창 있는 배경     #self.npc_img = tk.PhotoImage(file="Miyeok.png") #미역 따로
+        self.next_img = tkinter.PhotoImage(file=MAP_IMG_DIR/"event_next.png")
+        self.coin_img = tkinter.PhotoImage(file=MAP_IMG_DIR/"coin_budget.png")
         self.store_pg = tkinter.Canvas(root, width=1600, height=896)
         self.store_pg.pack()
         self.bg = self.store_pg.create_image(800, 448, image=self.bg_img)     #self.npc = self.store_pg.create_image(450, 350, image=self.npc_img) #미역 이미지
@@ -980,50 +989,45 @@ def yes():          # 캐릭 선택 확인 창
     draw_map()
     main_proc()
 def make_cursor():  # 캐릭터 선택창 : 이미지 클릭하면 해당 캐릭터로 시작하게 만들 것
-    global chr_num, mouseC , mx , my
+    global chr_num, mouseC, mx, my, last_hover
     if canvas.find_withtag("Select"):
-        if 48<=mouseX and mouseX<48+32*11 and 16<=mouseY and mouseY<16+32*17:
-            canvas.create_image(224,288,image=cursor_chr,tag="CURSOR")
-            canvas.create_image(750,650,image=chr_battle[0],tag="CURSOR")
-            canvas.create_image(880,800,image=chr_move[0][0],tag="CURSOR")
-            if mouseC==1:
-                answer=messagebox.askyesno("캐릭터 선택","'King승헌' 캐릭터를 선택하시겠습니까?")
-                if answer:
-                    chr_num=0
-                    yes()
+        targets = [
+            (0, 48 <= mouseX < 48 + 32 * 11, 224, "'King승헌' 캐릭터를 선택하시겠습니까?"),
+            (1, 48 + 32 * 12 <= mouseX < 48 + 32 * 23, 608, "'Clown지민' 캐릭터를 선택하시겠습니까?"),
+            (2, 48 + 32 * 24 <= mouseX < 48 + 32 * 35, 992, "'Baby민서' 캐릭터를 선택하시겠습니까?"),
+            (3, 48 + 32 * 36 <= mouseX < 48 + 32 * 47, 1376, "'Oldest병찬' 캐릭터를 선택하시겠습니까?"),
+        ]
+        hovered = None
+        if 16 <= mouseY < 16 + 32 * 17:
+            for idx, in_x, cx, msg in targets:
+                if in_x:
+                    hovered = (idx, cx, msg)
+                    break
 
-        elif 48+32*12<=mouseX and mouseX<48+32*23 and 16<=mouseY and mouseY<16+32*17:
-            canvas.create_image(608,288,image=cursor_chr,tag="CURSOR")
-            canvas.create_image(750,650,image=chr_battle[1],tag="CURSOR")
-            canvas.create_image(880,800,image=chr_move[1][0],tag="CURSOR")
-            if mouseC==1:
-                answer=messagebox.askyesno("캐릭터 선택","'Clown지민' 캐릭터를 선택하시겠습니까?")
-                if answer:
-                    chr_num=1
-                    yes()
-
-        elif 48+32*24<=mouseX and mouseX<48+32*35 and 16<=mouseY and mouseY<16+32*17:
-            canvas.create_image(992,288,image=cursor_chr,tag="CURSOR")
-            canvas.create_image(750,650,image=chr_battle[2],tag="CURSOR")
-            canvas.create_image(880,800,image=chr_move[2][0],tag="CURSOR")
-            if mouseC==1:
-                answer=messagebox.askyesno("캐릭터 선택","'Baby민서' 캐릭터를 선택하시겠습니까?")
-                if answer:
-                    chr_num=2
-                    yes()
-
-        elif 48+32*36<=mouseX and mouseX<48+32*47 and 16<=mouseY and mouseY<16+32*17:
-            canvas.create_image(1376,288,image=cursor_chr,tag="CURSOR")
-            canvas.create_image(750,650,image=chr_battle[3],tag="CURSOR")
-            canvas.create_image(880,800,image=chr_move[3][0],tag="CURSOR")
-            if mouseC==1:
-                answer=messagebox.askyesno("캐릭터 선택","'Oldest병찬' 캐릭터를 선택하시겠습니까?")
-                if answer:
-                    chr_num=3
-                    yes()
+        if hovered is None:
+            if last_hover is not None:
+                canvas.delete("CURSOR")
+                last_hover = None
         else:
-            canvas.delete("CURSOR")
-    canvas.after(3,make_cursor)
+            idx, cx, msg = hovered
+            if last_hover != idx:
+                canvas.delete("CURSOR")
+                canvas.create_image(288 if False else cx, 288, image=cursor_chr, tag="CURSOR")
+                canvas.create_image(750, 650, image=chr_battle[idx], tag="CURSOR")
+                canvas.create_image(880, 800, image=chr_move[idx][0], tag="CURSOR")
+                last_hover = idx
+
+            if mouseC == 1:
+                mouseC = 0
+                answer = messagebox.askyesno("캐릭터 선택", msg)
+                if answer:
+                    chr_num = idx
+                    last_hover = None
+                    yes()
+                    return
+    else:
+        last_hover = None
+    canvas.after(16, make_cursor)
 
 def click_endbtn():
     root.destroy()
@@ -1299,9 +1303,21 @@ def power_up(): # 공업 사용
     canvas.after(10,power_up)
 
 # 음악 재생
-bgm_files={'bgm1':'bgm.ogg','bgm2':'bgm_boss1.ogg','bgm3':'bgm_boss2.ogg','bgm4':'bgm_boss3.ogg'}
-atk_files={'atk1':'sound_atk1.ogg','atk2':'sound_atk2.ogg',
-           'beam':'sound_beam.ogg','joke':'sound_joke.ogg','error':'sound_error.ogg','throw':'sound_throw.ogg',}
+bgm_files = {
+    "bgm1": str(SOUND_DIR / "bgm.ogg"),
+    "bgm2": str(SOUND_DIR / "bgm_boss1.ogg"),
+    "bgm3": str(SOUND_DIR / "bgm_boss2.ogg"),
+    "bgm4": str(SOUND_DIR / "bgm_boss3.ogg"),
+}
+
+atk_files = {
+    "atk1": str(SOUND_DIR / "sound_atk1.ogg"),
+    "atk2": str(SOUND_DIR / "sound_atk2.ogg"),
+    "beam": str(SOUND_DIR / "sound_beam.ogg"),
+    "joke": str(SOUND_DIR / "sound_joke.ogg"),
+    "error": str(SOUND_DIR / "sound_error.ogg"),
+    "throw": str(SOUND_DIR / "sound_throw.ogg"),
+}
 pygame.init()
 pygame.mixer.init()
 bgm_channel=pygame.mixer.Channel(0)
@@ -2051,7 +2067,7 @@ canvas=tkinter.Canvas(width=1600,height=896)
 canvas.pack()
 
 # 맨 처음 화면 설정
-start_img=tkinter.PhotoImage(file="start_screen.png")
+start_img=tkinter.PhotoImage(file=MAP_IMG_DIR/"start_screen.png")
 canvas.create_image(800,448,image=start_img,tag="BG")
 startbtn=tkinter.Button(root,text="게임시작",font=("휴먼매직체",40),fg="black",width=8,command=click_startbtn)
 endbtn=tkinter.Button(root,text="게임종료",font=("휴먼매직체",40),fg="black",width=8,command=click_endbtn)
@@ -2070,64 +2086,68 @@ energy_label=tkinter.Label(text=f"x {energy}",font=("휴먼매직체",18))
 coin_label=tkinter.Label(text=f"x {coin}",font=("휴먼매직체",18))
 
 # 스토리 만화 이미지
-story=[tkinter.PhotoImage(file="story1.png"),tkinter.PhotoImage(file="story2.png")
-       ,tkinter.PhotoImage(file="story3.png"),tkinter.PhotoImage(file="story4.png")
-       ,tkinter.PhotoImage(file="story5.png"),tkinter.PhotoImage(file="story6.png")]
+story=[tkinter.PhotoImage(file=MAP_IMG_DIR/"story1.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"story2.png")
+       ,tkinter.PhotoImage(file=MAP_IMG_DIR/"story3.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"story4.png")
+       ,tkinter.PhotoImage(file=MAP_IMG_DIR/"story5.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"story6.png")]
 
 # 알림 이미지 (맵 이동 / 상호작용 / next / 커서 / 스킬 설명)
-next_img=tkinter.PhotoImage(file="event_next.png")
-mapmove_img=tkinter.PhotoImage(file="event_map.png")
-chatnpc_img=tkinter.PhotoImage(file="event_npc.png")
-cursor_skill=tkinter.PhotoImage(file="cursor_skill.png")
-cursor_chr=tkinter.PhotoImage(file="cursor_chr.png")
-cursor_item=tkinter.PhotoImage(file="cursor_item.png")
-explain_item=[tkinter.PhotoImage(file="ex_hp.png"),tkinter.PhotoImage(file="ex_mp.png"),tkinter.PhotoImage(file="ex_energy.png")]
-explain_skill1=[tkinter.PhotoImage(file="attack1.png"),tkinter.PhotoImage(file="attack2.png"),tkinter.PhotoImage(file="attack_run.png")]
-explain_skill2=[tkinter.PhotoImage(file="attack3_SH.png"),tkinter.PhotoImage(file="attack3_JM.png"),tkinter.PhotoImage(file="attack3_MS.png"),tkinter.PhotoImage(file="attack3_BC.png")]
+next_img=tkinter.PhotoImage(file=MAP_IMG_DIR/"event_next.png")
+mapmove_img=tkinter.PhotoImage(file=MAP_IMG_DIR/"event_map.png")
+chatnpc_img=tkinter.PhotoImage(file=MAP_IMG_DIR/"event_npc.png")
+cursor_skill=tkinter.PhotoImage(file=MAP_IMG_DIR/"cursor_skill.png")
+cursor_chr=tkinter.PhotoImage(file=MAP_IMG_DIR/"cursor_chr.png")
+cursor_item=tkinter.PhotoImage(file=MAP_IMG_DIR/"cursor_item.png")
+explain_item=[tkinter.PhotoImage(file=SKILL_IMG_DIR/"ex_hp.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"ex_mp.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"ex_energy.png")]
+explain_skill1=[tkinter.PhotoImage(file=SKILL_IMG_DIR/"attack1.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"attack2.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"attack_run.png")]
+explain_skill2=[tkinter.PhotoImage(file=SKILL_IMG_DIR/"attack3_SH.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"attack3_JM.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"attack3_MS.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"attack3_BC.png")]
 
 # 배경 / 맵 이미지
-select_chr=tkinter.PhotoImage(file="select_chr.png")
-ChatMap=[tkinter.PhotoImage(file="chat_CU.png"),tkinter.PhotoImage(file="chat_classroom.png"),tkinter.PhotoImage(file="chat_boss.png")]
-map_img=[tkinter.PhotoImage(file="map_home.png"),tkinter.PhotoImage(file="map_school.png"),tkinter.PhotoImage(file="map_CU.png"),
-         tkinter.PhotoImage(file="map_classroom.png"),tkinter.PhotoImage(file="map_boss.png"),tkinter.PhotoImage(file="map_gameroom.png"),tkinter.PhotoImage(file="map_store.png")]
-battle_map=[tkinter.PhotoImage(file="battle_CU.png"),tkinter.PhotoImage(file="battle_classroom.png"),tkinter.PhotoImage(file="battle_boss.png")]
-youdie_img=tkinter.PhotoImage(file="game_over.png")
-ending_img=tkinter.PhotoImage(file="ending.png")
+select_chr=tkinter.PhotoImage(file=CHAR_IMG_DIR/"select_chr.png")
+ChatMap=[tkinter.PhotoImage(file=MAP_IMG_DIR/"chat_CU.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"chat_classroom.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"chat_boss.png")]
+map_img=[tkinter.PhotoImage(file=MAP_IMG_DIR/"map_home.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"map_school.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"map_CU.png"),
+         tkinter.PhotoImage(file=MAP_IMG_DIR/"map_classroom.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"map_boss.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"map_gameroom.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"map_store.png")]
+battle_map=[tkinter.PhotoImage(file=MAP_IMG_DIR/"battle_CU.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"battle_classroom.png"),tkinter.PhotoImage(file=MAP_IMG_DIR/"battle_boss.png")]
+youdie_img=tkinter.PhotoImage(file=MAP_IMG_DIR/"game_over.png")
+ending_img=tkinter.PhotoImage(file=MAP_IMG_DIR/"ending.png")
 
 # 캐립터 이미지 (움직임 / 배틀)
-chr_move=[[tkinter.PhotoImage(file="SH_chr_face.png"),tkinter.PhotoImage(file="SH_chr_back.png"),tkinter.PhotoImage(file="SH_chr_left.png"),tkinter.PhotoImage(file="SH_chr_right.png")],
-          [tkinter.PhotoImage(file="JM_chr_face.png"),tkinter.PhotoImage(file="JM_chr_back.png"),tkinter.PhotoImage(file="JM_chr_left.png"),tkinter.PhotoImage(file="JM_chr_right.png")],
-          [tkinter.PhotoImage(file="MS_chr_face.png"),tkinter.PhotoImage(file="MS_chr_back.png"),tkinter.PhotoImage(file="MS_chr_left.png"),tkinter.PhotoImage(file="MS_chr_right.png")],
-          [tkinter.PhotoImage(file="BC_chr_face.png"),tkinter.PhotoImage(file="BC_chr_back.png"),tkinter.PhotoImage(file="BC_chr_left.png"),tkinter.PhotoImage(file="BC_chr_right.png")]]
+chr_move=[[tkinter.PhotoImage(file=CHAR_IMG_DIR/"SH_chr_face.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"SH_chr_back.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"SH_chr_left.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"SH_chr_right.png")],
+          [tkinter.PhotoImage(file=CHAR_IMG_DIR/"JM_chr_face.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"JM_chr_back.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"JM_chr_left.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"JM_chr_right.png")],
+          [tkinter.PhotoImage(file=CHAR_IMG_DIR/"MS_chr_face.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"MS_chr_back.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"MS_chr_left.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"MS_chr_right.png")],
+          [tkinter.PhotoImage(file=CHAR_IMG_DIR/"BC_chr_face.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"BC_chr_back.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"BC_chr_left.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"BC_chr_right.png")]]
 
-chr_battle=[tkinter.PhotoImage(file="SH_chr_battle.png"),tkinter.PhotoImage(file="JM_chr_battle.png"),
-            tkinter.PhotoImage(file="MS_chr_battle.png"),tkinter.PhotoImage(file="BC_chr_battle.png")]
-chr_chat=[tkinter.PhotoImage(file="SH_chr_chat.png"),tkinter.PhotoImage(file="JM_chr_chat.png"),
-            tkinter.PhotoImage(file="MS_chr_chat.png"),tkinter.PhotoImage(file="BC_chr_chat.png")]
+chr_battle=[tkinter.PhotoImage(file=CHAR_IMG_DIR/"SH_chr_battle.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"JM_chr_battle.png"),
+            tkinter.PhotoImage(file=CHAR_IMG_DIR/"MS_chr_battle.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"BC_chr_battle.png")]
+chr_chat=[tkinter.PhotoImage(file=CHAR_IMG_DIR/"SH_chr_chat.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"JM_chr_chat.png"),
+            tkinter.PhotoImage(file=CHAR_IMG_DIR/"MS_chr_chat.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"BC_chr_chat.png")]
 
-boss_chr=[[tkinter.PhotoImage(file="boss1.png"),tkinter.PhotoImage(file="boss1_atk.png")],
-          [tkinter.PhotoImage(file="boss2.png"),tkinter.PhotoImage(file="boss2_atk.png")],
-          [tkinter.PhotoImage(file="boss3.png"),tkinter.PhotoImage(file="boss3_atk.png")]]
-boss_chat=[[tkinter.PhotoImage(file="boss1_chat1.png"),tkinter.PhotoImage(file="boss1_chat2.png")],
-           [tkinter.PhotoImage(file="boss2_chat1.png"),tkinter.PhotoImage(file="boss2_chat2.png")],
-           [tkinter.PhotoImage(file="boss3_chat1.png"),tkinter.PhotoImage(file="boss3_chat2.png")]]
+boss_chr=[[tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss1.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss1_atk.png")],
+          [tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss2.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss2_atk.png")],
+          [tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss3.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss3_atk.png")]]
+boss_chat=[[tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss1_chat1.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss1_chat2.png")],
+           [tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss2_chat1.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss2_chat2.png")],
+           [tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss3_chat1.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"boss3_chat2.png")]]
 
-atk_bite=tkinter.PhotoImage(file="atk_bite.png")
-atk_scratch=tkinter.PhotoImage(file="atk_scratch.png")
-chr_skill=[tkinter.PhotoImage(file="SH_chr_skill.png"),tkinter.PhotoImage(file="JM_chr_skill.png"),
-           tkinter.PhotoImage(file="MS_chr_skill.png"),tkinter.PhotoImage(file="BC_chr_skill.png")]
-skill_motion=[tkinter.PhotoImage(file="Beam.png"),tkinter.PhotoImage(file="Joke.png"),
-              tkinter.PhotoImage(file="Error.png"),tkinter.PhotoImage(file="Throw.png")]
-chr_dead=tkinter.PhotoImage(file="surrend.png")
+atk_bite=tkinter.PhotoImage(file=SKILL_IMG_DIR/"atk_bite.png")
+atk_scratch=tkinter.PhotoImage(file=SKILL_IMG_DIR/"atk_scratch.png")
+chr_skill=[tkinter.PhotoImage(file=CHAR_IMG_DIR/"SH_chr_skill.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"JM_chr_skill.png"),
+           tkinter.PhotoImage(file=CHAR_IMG_DIR/"MS_chr_skill.png"),tkinter.PhotoImage(file=CHAR_IMG_DIR/"BC_chr_skill.png")]
+skill_motion=[tkinter.PhotoImage(file=SKILL_IMG_DIR/"Beam.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"Joke.png"),
+              tkinter.PhotoImage(file=SKILL_IMG_DIR/"Error.png"),tkinter.PhotoImage(file=SKILL_IMG_DIR/"Throw.png")]
+chr_dead=tkinter.PhotoImage(file=MAP_IMG_DIR/"surrend.png")
 
 # 캐릭터 객체
-character=[GameCharacter("King승헌",200,20,2,"SH_chr_battle.png","ch",250,520,1),
-           GameCharacter("Clown지민",150,30,2,"JM_chr_battle.png","ch",250,520,1),
-           GameCharacter("Baby민서",170,25,2,"MS_chr_battle.png","ch",250,520,1),
-           GameCharacter("Oldest병찬",100,50,2,"BC_chr_battle.png","ch",250,520,1)]
-chr_boss=[GameCharacter("학생회",300,10,0,"boss1.png","boss",1400,248,-1),
-          GameCharacter("교수님",600,10,0,"boss2.png","boss",1400,248,-1),
-          GameCharacter("총장님",1200,10,0,"boss3.png","boss",1400,248,-1)]
+character = [
+    GameCharacter("King승헌", 200, 20, 2, str(CHAR_IMG_DIR / "SH_chr_battle.png"), "ch", 250, 520, 1),
+    GameCharacter("Clown지민", 150, 30, 2, str(CHAR_IMG_DIR / "JM_chr_battle.png"), "ch", 250, 520, 1),
+    GameCharacter("Baby민서", 170, 25, 2, str(CHAR_IMG_DIR / "MS_chr_battle.png"), "ch", 250, 520, 1),
+    GameCharacter("Oldest병찬", 100, 50, 2, str(CHAR_IMG_DIR / "BC_chr_battle.png"), "ch", 250, 520, 1),
+]
+chr_boss = [
+    GameCharacter("학생회", 300, 10, 0, str(CHAR_IMG_DIR / "boss1.png"), "boss", 1400, 248, -1),
+    GameCharacter("교수님", 600, 10, 0, str(CHAR_IMG_DIR / "boss2.png"), "boss", 1400, 248, -1),
+    GameCharacter("총장님", 1200, 10, 0, str(CHAR_IMG_DIR / "boss3.png"), "boss", 1400, 248, -1),
+]
 
 play_bgm('bgm1')
 root.mainloop()
